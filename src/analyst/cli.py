@@ -17,6 +17,7 @@ from analyst.config import ConfigError, Settings
 from analyst.llm.client import ClaudeClient, RefusalError
 from analyst.memo import render_markdown
 from analyst.providers import FixtureProvider, LiveProvider, ProviderError, ResearchProvider
+from analyst.samples import SAMPLE_MEMO
 
 app = typer.Typer(
     add_completion=False,
@@ -32,7 +33,13 @@ def memo(
     ticker: Annotated[str, typer.Argument(help="Ticker symbol, e.g. AAPL.")],
     offline: Annotated[
         bool,
-        typer.Option("--offline", help="Use bundled fixtures. No network, no API key needed."),
+        typer.Option(
+            "--offline",
+            help=(
+                "Read from bundled fixture data instead of the network. "
+                "Still calls the model, so an API key is required."
+            ),
+        ),
     ] = False,
     out: Annotated[
         Path | None,
@@ -45,9 +52,7 @@ def memo(
     no_cache: Annotated[
         bool, typer.Option("--no-cache", help="Bypass the disk cache for this run.")
     ] = False,
-    quiet: Annotated[
-        bool, typer.Option("--quiet", "-q", help="Suppress the run summary.")
-    ] = False,
+    quiet: Annotated[bool, typer.Option("--quiet", "-q", help="Suppress the run summary.")] = False,
 ) -> None:
     """Research TICKER and write an investment memo."""
     settings = Settings.from_env()
@@ -91,6 +96,24 @@ def memo(
 
     if not quiet:
         _print_summary(report)
+
+
+@app.command()
+def demo() -> None:
+    """Render a bundled example memo. No API key, no network, no model call.
+
+    This shows the output shape only. It is a stored artefact, not a live run —
+    use `memo TICKER` for that.
+    """
+    err_console.print(
+        "[yellow]Example output only.[/yellow] Rendered from a stored memo for a "
+        "fictional company; nothing was researched.\n"
+    )
+    markdown = render_markdown(SAMPLE_MEMO)
+    if sys.stdout.isatty():
+        console.print(Markdown(markdown))
+    else:
+        sys.stdout.write(markdown)
 
 
 @app.command()
