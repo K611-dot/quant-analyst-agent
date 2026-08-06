@@ -53,9 +53,7 @@ def render_markdown(memo: Memo) -> str:
     lines += [f"- {risk}" for risk in memo.risks] or ["- None identified."]
 
     lines += ["", "## What would change our mind", ""]
-    lines += [f"- {item}" for item in memo.what_would_change_our_mind] or [
-        "- Not specified."
-    ]
+    lines += [f"- {item}" for item in memo.what_would_change_our_mind] or ["- Not specified."]
 
     lines += ["", "---", "", DISCLAIMER, ""]
     return "\n".join(lines)

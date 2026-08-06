@@ -16,7 +16,7 @@ import httpx
 
 from analyst.cache import DiskCache
 from analyst.models import Company, Filing
-from analyst.providers.base import ProviderError, TickerNotFound
+from analyst.providers.base import ProviderError, TickerNotFoundError
 
 TICKER_INDEX_URL = "https://www.sec.gov/files/company_tickers.json"
 SUBMISSIONS_URL = "https://data.sec.gov/submissions/CIK{cik}.json"
@@ -45,7 +45,7 @@ class EdgarProvider:
         index = self._ticker_index()
         row = index.get(symbol)
         if row is None:
-            raise TickerNotFound(symbol)
+            raise TickerNotFoundError(symbol)
         return Company(ticker=symbol, cik=row["cik"], name=row["name"])
 
     def _ticker_index(self) -> dict[str, dict[str, str]]:

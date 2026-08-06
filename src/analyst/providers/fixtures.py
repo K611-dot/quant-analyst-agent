@@ -10,10 +10,10 @@ real issuer being mistaken for current research.
 
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 from analyst.models import Company, Filing, NewsItem, PricePoint, PriceSeries
-from analyst.providers.base import TickerNotFound
+from analyst.providers.base import TickerNotFoundError
 
 FIXTURE_COMPANY = Company(ticker="ACME", cik="0000000001", name="Acme Robotics Inc.")
 
@@ -81,19 +81,19 @@ _FILING_TEXT: dict[str, str] = {
 FIXTURE_NEWS: tuple[NewsItem, ...] = (
     NewsItem(
         headline="Acme Robotics pulls 2026 guidance after Q4 revenue miss",
-        published_at=datetime(2026, 1, 21, 13, 5, tzinfo=timezone.utc),
+        published_at=datetime(2026, 1, 21, 13, 5, tzinfo=UTC),
         source="Reuters",
         url="https://example.invalid/news/acme-guidance-withdrawn",
     ),
     NewsItem(
         headline="Warehouse automation orders soften as retailers trim capex",
-        published_at=datetime(2026, 1, 9, 8, 30, tzinfo=timezone.utc),
+        published_at=datetime(2026, 1, 9, 8, 30, tzinfo=UTC),
         source="Bloomberg",
         url="https://example.invalid/news/automation-capex",
     ),
     NewsItem(
         headline="Acme Robotics names new COO from Honeywell",
-        published_at=datetime(2025, 12, 2, 11, 0, tzinfo=timezone.utc),
+        published_at=datetime(2025, 12, 2, 11, 0, tzinfo=UTC),
         source="Company press release",
         url="https://example.invalid/news/acme-coo",
     ),
@@ -124,8 +124,8 @@ class FixtureProvider:
 
     def resolve(self, ticker: str) -> Company:
         if ticker.strip().upper() != FIXTURE_COMPANY.ticker:
-            raise TickerNotFound(
-                f"{ticker} (offline mode only knows {FIXTURE_COMPANY.ticker})"
+            raise TickerNotFoundError(
+                ticker, hint=f"Offline mode only knows {FIXTURE_COMPANY.ticker}."
             )
         return FIXTURE_COMPANY
 

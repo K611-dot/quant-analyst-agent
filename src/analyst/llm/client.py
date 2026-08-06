@@ -58,7 +58,9 @@ class ClaudeClient:
         if tools:
             kwargs["tools"] = tools
 
-        response = self._client.messages.create(**kwargs)
+        # Annotated because kwargs is dict[str, Any], which erases the SDK's
+        # return type through the ** expansion.
+        response: anthropic.types.Message = self._client.messages.create(**kwargs)
         self._record(response)
 
         # Check before any caller touches content: on a refusal, content is

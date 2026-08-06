@@ -7,7 +7,7 @@ verify against filings, never as evidence on their own.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from xml.etree import ElementTree
 
@@ -72,10 +72,10 @@ def _parse_rss(raw: str) -> list[NewsItem]:
 
 def _parse_date(value: str | None) -> datetime:
     if not value:
-        return datetime.now(timezone.utc)
+        return datetime.now(UTC)
     try:
         parsed = parsedate_to_datetime(value)
     except (TypeError, ValueError):
-        return datetime.now(timezone.utc)
+        return datetime.now(UTC)
     # RFC 822 permits naive datetimes; normalise so sorting never raises.
-    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)

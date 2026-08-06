@@ -55,6 +55,5 @@ def research_kickoff(ticker: str, company_name: str) -> str:
 
 
 SYNTHESIS_KICKOFF = (
-    "Write the memo now, using only what you read above. Return it in the "
-    "required structure."
+    "Write the memo now, using only what you read above. Return it in the required structure."
 )

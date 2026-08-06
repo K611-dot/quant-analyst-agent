@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from pydantic import ValidationError
@@ -102,9 +102,7 @@ class ResearchAgent:
             for block in tool_uses:
                 arguments = dict(block.input) if isinstance(block.input, dict) else {}
                 output = dispatcher.dispatch(block.name, arguments)
-                dossier.append(
-                    f"### tool: {block.name}({_compact(arguments)})\n{output}"
-                )
+                dossier.append(f"### tool: {block.name}({_compact(arguments)})\n{output}")
                 results.append(
                     {
                         "type": "tool_result",
@@ -157,7 +155,7 @@ class ResearchAgent:
             return Memo(
                 ticker=ticker,
                 company_name=company_name,
-                generated_at=datetime.now(timezone.utc),
+                generated_at=datetime.now(UTC),
                 **payload,
             )
         except ValidationError as exc:

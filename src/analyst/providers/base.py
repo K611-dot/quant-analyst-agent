@@ -16,9 +16,12 @@ class ProviderError(RuntimeError):
     """Upstream data source failed or returned something unusable."""
 
 
-class TickerNotFound(ProviderError):
-    def __init__(self, ticker: str) -> None:
-        super().__init__(f"No SEC registrant matches ticker {ticker!r}.")
+class TickerNotFoundError(ProviderError):
+    """No registrant matched. `hint` lets a provider explain its own limits."""
+
+    def __init__(self, ticker: str, hint: str | None = None) -> None:
+        message = f"No registrant matches ticker {ticker!r}."
+        super().__init__(f"{message} {hint}" if hint else message)
         self.ticker = ticker
 
 
